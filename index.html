@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Uniswap Trading Widget - Live Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Global polyfills for Web3 compatibility -->
+    <script>
+      // Provide Buffer polyfill globally
+      if (typeof global === 'undefined') {
+        window.global = globalThis;
+      }
+
+      // Process polyfill
+      if (typeof process === 'undefined') {
+        window.process = {
+          env: {},
+          version: 'v16.0.0',
+          browser: true,
+          nextTick: (fn) => setTimeout(fn, 0)
+        };
+      }
+
+      // Add Buffer to window if not present
+      if (typeof Buffer === 'undefined') {
+        // This will be replaced by the actual Buffer polyfill from vite
+        window.Buffer = globalThis.Buffer;
+      }
+
+      // Suppress common Web3 warnings in development
+      const originalWarn = console.warn;
+      console.warn = (...args) => {
+        const message = args[0];
+        if (typeof message === 'string' && (
+          message.includes('Buffer') ||
+          message.includes('process') ||
+          message.includes('crypto') ||
+          message.includes('WalletConnect')
+        )) {
+          return; // Suppress these development warnings
+        }
+        originalWarn.apply(console, args);
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
